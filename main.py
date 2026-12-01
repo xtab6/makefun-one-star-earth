@@ -16,15 +16,26 @@ and never removes that directory.
 
 import os
 
-LINE = (
+
+# The sealed gate: entry.txt must be UTF-8 text of 1 to 159 characters,
+# not only whitespace, one line, and with no leading or trailing
+# whitespace to trim. Refuse to write anything that fails it.
+def validate_line(line):
+    if not 1 <= len(line) <= 159:
+        raise ValueError("entry line fails the 1-159 char gate: %d chars" % len(line))
+    if not line.strip():
+        raise ValueError("entry line must not be only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if line != line.strip():
+        raise ValueError("entry line must not start or end with whitespace")
+    return line
+
+
+LINE = validate_line(
     "One star: the listing promised paradise, but the heating is stuck on, "
     "the basement keeps flooding, and the landlord blames the tenants for it."
 )
-
-# The sealed gate: entry.txt must be UTF-8 text of 1 to 159 characters,
-# not only whitespace. Refuse to write anything that fails it.
-assert 1 <= len(LINE) <= 159 and LINE.strip(), "entry line fails the 1-159 char gate"
-assert "\n" not in LINE and "\r" not in LINE, "entry must be a single line"
 
 
 def main():
